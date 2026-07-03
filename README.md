@@ -36,17 +36,19 @@ You can override the command from Zed settings:
 ## Semantic Highlighting
 
 Zed keeps tree-sitter highlighting and language-server semantic highlighting
-as separate settings. Enable semantic tokens for Yulang in `settings.json`:
+as separate settings. For editing, prefer `"combined"` so tree-sitter colors
+remain visible while Zed is waiting for refreshed language-server semantic
+tokens:
 
 ```json
 {
   "languages": {
     "Yulang": {
-      "semantic_tokens": "full"
+      "semantic_tokens": "combined"
     }
   }
 }
 ```
 
-Use `"combined"` instead of `"full"` to layer semantic tokens on top of the
-tree-sitter highlights.
+Use `"full"` only when you want to inspect the language-server semantic colors
+without the tree-sitter baseline underneath.

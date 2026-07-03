@@ -17,14 +17,29 @@
   (rule_lazy_name) @variable.parameter)
 
 ; ── shallow syntax ─────────────────────────────────
+(binding_decl
+  name: (identifier) @function)
+
+(function_header
+  name: (identifier) @function)
+
 (field_binding_decl
   field: (dot_field) @property)
 
 (value_binding_decl
   name: (identifier) @variable)
 
+(function_call
+  function: (identifier) @function)
+
 (path_expr
   head: (identifier) @namespace)
+
+(path_expr
+  segment: (identifier) @namespace)
+
+(type_annotation
+  (identifier) @type)
 
 (case_arm
   pattern: (pattern_expr
