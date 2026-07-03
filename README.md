@@ -12,7 +12,7 @@ The language server ships inside the main `yulang` binary. Install a release
 binary first:
 
 ```sh
-curl -fsSL https://yulang.momota.pw/install.sh | sh -s -- --version v0.1.0-alpha.6
+curl -fsSL https://yulang.momota.pw/install.sh | sh -s -- --version v0.1.0-alpha.7
 ```
 
 The extension searches the active worktree environment, then invokes
