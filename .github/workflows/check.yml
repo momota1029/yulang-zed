@@ -1,0 +1,28 @@
+name: Check extension
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check the manifest and snippets
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, tomllib
+          manifest = tomllib.loads(pathlib.Path("extension.toml").read_text())
+          package = tomllib.loads(pathlib.Path("Cargo.toml").read_text())["package"]
+          assert manifest["version"] == package["version"]
+          for file in manifest["snippets"]:
+              entries = json.loads(pathlib.Path(file).read_text())
+              assert len(entries) == len({item["prefix"] for item in entries.values()})
+          PY
+      - name: Test server selection and compile the component
+        run: |
+          rustup target add wasm32-wasip2
+          cargo fmt --check
+          cargo test --locked
+          cargo build --locked --target wasm32-wasip2 --release

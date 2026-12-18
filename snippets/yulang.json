@@ -1,0 +1,58 @@
+{
+  "Yumark article": {
+    "prefix": "ymarticle",
+    "description": "Typeset a standalone article",
+    "body": [
+      "use std::mark::format::*",
+      "use std::mark::typeset::*",
+      "use std::mark::article::*",
+      "",
+      "write_article manuscript::get()",
+      "",
+      "...",
+      "",
+      "\\\\title: ${1:Title}",
+      "\\\\author: ${2:Author}",
+      "",
+      "#:${3:introduction} ${4:Introduction}",
+      "${5:Article text.}$0"
+    ]
+  },
+  "Yumark chapter": {
+    "prefix": "ymchapter",
+    "description": "Emit a chapter from a sibling file",
+    "body": [
+      "emit manuscript::get()",
+      "",
+      "...",
+      "",
+      "#:${1:first_topic} ${2:Section}",
+      "${3:Section text.}$0"
+    ]
+  },
+  "Yumark embedded chapter": {
+    "prefix": "ymembed",
+    "description": "Insert a chapter in the parent manuscript",
+    "body": "\\\\embed mod ${1:chapter1}$0"
+  },
+  "Yumark named heading": {
+    "prefix": "ymheading",
+    "body": ["#:${1:new_topic} ${2:Heading}", "${3:Section text.}$0"]
+  },
+  "Yumark table of contents": {
+    "prefix": "ymcontents",
+    "body": "\\\\contents()$0"
+  },
+  "Yumark numbered equation": {
+    "prefix": "ymequation",
+    "body": ["\\$\\$:${1:sum_rule}", "${2:a + b = c}", "\\$\\$$0"]
+  },
+  "Yumark named theorem": {
+    "prefix": "ymtheorem",
+    "body": "\\\\theorem:${1:claim} {${2:Statement.}}$0"
+  },
+  "Yumark proof": {
+    "prefix": "ymproof",
+    "body": ["\\\\proof{", "    ${1:Proof text.}", "}$0"]
+  }
+}

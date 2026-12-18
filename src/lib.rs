@@ -1,8 +1,6 @@
-use zed_extension_api::{
-    self as zed,
-    settings::{CommandSettings, LspSettings},
-    LanguageServerId, Result, Worktree,
-};
+mod server;
+
+use zed_extension_api::{self as zed, settings::LspSettings, LanguageServerId, Result, Worktree};
 
 const LANGUAGE_SERVER_ID: &str = "yulang";
 const SERVER_BINARY: &str = "yulang-lsp";
@@ -19,52 +17,71 @@ impl zed::Extension for YulangExtension {
         language_server_id: &LanguageServerId,
         worktree: &Worktree,
     ) -> Result<zed::Command> {
-        if !is_supported_language_server(language_server_id) {
+        if language_server_id.as_ref() != LANGUAGE_SERVER_ID {
             return Err(format!("unknown language server: {language_server_id}"));
         }
 
-        let settings = LspSettings::for_worktree(LANGUAGE_SERVER_ID, worktree).unwrap_or_default();
-        let binary_settings = settings.binary.as_ref();
-        let command = if let Some(path) = binary_settings.and_then(|binary| binary.path.as_deref())
-        {
-            resolve_configured_command(worktree, path)
-        } else {
-            default_language_server(worktree).ok_or_else(missing_language_server_message)?
-        };
+        let binary = LspSettings::for_worktree(LANGUAGE_SERVER_ID, worktree)?.binary;
+        let command = resolve(
+            binary.as_ref().and_then(|b| b.path.as_deref()),
+            |name| worktree.which(name),
+            || server::installed_or_download(language_server_id),
+        )?;
 
-        let args = binary_settings
-            .and_then(|binary| binary.arguments.clone())
-            .unwrap_or_default();
-        let env = command_environment(binary_settings);
-
-        Ok(zed::Command { command, args, env })
+        Ok(zed::Command {
+            command,
+            args: binary
+                .as_ref()
+                .and_then(|b| b.arguments.clone())
+                .unwrap_or_default(),
+            env: binary
+                .and_then(|b| b.env)
+                .unwrap_or_default()
+                .into_iter()
+                .collect(),
+        })
     }
 }
 
-fn is_supported_language_server(language_server_id: &LanguageServerId) -> bool {
-    language_server_id.as_ref() == LANGUAGE_SERVER_ID
-}
-
-fn resolve_configured_command(worktree: &Worktree, path: &str) -> String {
-    worktree.which(path).unwrap_or_else(|| path.into())
-}
-
-fn default_language_server(worktree: &Worktree) -> Option<String> {
-    worktree.which(SERVER_BINARY)
-}
-
-fn command_environment(binary_settings: Option<&CommandSettings>) -> Vec<(String, String)> {
-    let mut env = Vec::new();
-    if let Some(vars) = binary_settings.and_then(|settings| settings.env.as_ref()) {
-        env.extend(vars.iter().map(|(key, value)| (key.clone(), value.clone())));
+// Respect a configured command even if it is absent or points to a wrapper.
+// An invalid explicit setting must not silently trigger a network request.
+fn resolve(
+    configured: Option<&str>,
+    which: impl FnOnce(&str) -> Option<String>,
+    install: impl FnOnce() -> Result<String>,
+) -> Result<String> {
+    if let Some(path) = configured {
+        return Ok(which(path).unwrap_or_else(|| path.to_owned()));
     }
-    env
-}
-
-fn missing_language_server_message() -> String {
-    format!(
-        "`{SERVER_BINARY}` was not found. Install the Yulang language server or set lsp.{LANGUAGE_SERVER_ID}.binary.path."
-    )
+    match which(SERVER_BINARY) {
+        Some(command) => Ok(command),
+        None => install(),
+    }
 }
 
 zed::register_extension!(YulangExtension);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_install_when_no_command_is_available() {
+        assert_eq!(
+            resolve(Some("/my/wrapper"), |_| None, || panic!()).unwrap(),
+            "/my/wrapper"
+        );
+        assert_eq!(
+            resolve(Some("custom"), |p| Some(format!("/bin/{p}")), || panic!()).unwrap(),
+            "/bin/custom"
+        );
+        assert_eq!(
+            resolve(None, |p| Some(format!("/bin/{p}")), || panic!()).unwrap(),
+            "/bin/yulang-lsp"
+        );
+        assert_eq!(
+            resolve(None, |_| None, || Ok("local".into())).unwrap(),
+            "local"
+        );
+    }
+}

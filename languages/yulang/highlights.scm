@@ -27,7 +27,12 @@
   field: (dot_field) @property)
 
 (value_binding_decl
-  name: (identifier) @variable)
+  name: (identifier) @variable
+  . (equals))
+
+(value_binding_decl
+  name: (identifier) @function
+  [(identifier) (sigil_ident)] @variable.parameter)
 
 (function_call
   function: (identifier) @function)
