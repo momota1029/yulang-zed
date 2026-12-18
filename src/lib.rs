@@ -5,8 +5,7 @@ use zed_extension_api::{
 };
 
 const LANGUAGE_SERVER_ID: &str = "yulang";
-const YULANG_BINARY: &str = "yulang";
-const LANGUAGE_SERVER_SUBCOMMAND: &str = "server";
+const SERVER_BINARY: &str = "yulang-lsp";
 
 struct YulangExtension;
 
@@ -35,8 +34,8 @@ impl zed::Extension for YulangExtension {
 
         let args = binary_settings
             .and_then(|binary| binary.arguments.clone())
-            .unwrap_or_else(|| vec![LANGUAGE_SERVER_SUBCOMMAND.into()]);
-        let env = command_environment(worktree, binary_settings);
+            .unwrap_or_default();
+        let env = command_environment(binary_settings);
 
         Ok(zed::Command { command, args, env })
     }
@@ -51,47 +50,20 @@ fn resolve_configured_command(worktree: &Worktree, path: &str) -> String {
 }
 
 fn default_language_server(worktree: &Worktree) -> Option<String> {
-    worktree.which(YULANG_BINARY)
+    worktree.which(SERVER_BINARY)
 }
 
-fn command_environment(
-    worktree: &Worktree,
-    binary_settings: Option<&CommandSettings>,
-) -> Vec<(String, String)> {
-    let mut env = default_environment(worktree);
-    if let Some(settings_env) = binary_settings.and_then(|binary| binary.env.as_ref()) {
-        for (key, value) in settings_env {
-            upsert_env(&mut env, key.clone(), value.clone());
-        }
+fn command_environment(binary_settings: Option<&CommandSettings>) -> Vec<(String, String)> {
+    let mut env = Vec::new();
+    if let Some(vars) = binary_settings.and_then(|settings| settings.env.as_ref()) {
+        env.extend(vars.iter().map(|(key, value)| (key.clone(), value.clone())));
     }
     env
 }
 
-fn default_environment(worktree: &Worktree) -> Vec<(String, String)> {
-    if worktree.read_text_file("lib/std/prelude.yu").is_ok() {
-        vec![(
-            "YULANG_STD".into(),
-            format!("{}/lib/std", worktree.root_path()),
-        )]
-    } else {
-        Vec::new()
-    }
-}
-
-fn upsert_env(env: &mut Vec<(String, String)>, key: String, value: String) {
-    if let Some((_, existing)) = env
-        .iter_mut()
-        .find(|(existing_key, _)| existing_key == &key)
-    {
-        *existing = value;
-    } else {
-        env.push((key, value));
-    }
-}
-
 fn missing_language_server_message() -> String {
     format!(
-        "`{YULANG_BINARY}` was not found. Install Yulang in the current environment or set lsp.{LANGUAGE_SERVER_ID}.binary.path."
+        "`{SERVER_BINARY}` was not found. Install the Yulang language server or set lsp.{LANGUAGE_SERVER_ID}.binary.path."
     )
 }
 

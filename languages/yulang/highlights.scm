@@ -70,7 +70,7 @@
 (pipe) @operator
 (comma) @punctuation.delimiter
 (semicolon) @punctuation.delimiter
-(backslash) @operator
+(backslash) @punctuation.special
 (amp) @operator
 (paren_group ["(" ")"] @punctuation.bracket)
 (bracket_group ["[" "]"] @punctuation.bracket)

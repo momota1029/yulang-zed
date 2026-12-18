@@ -1,35 +1,37 @@
 # Yulang for Zed
 
-Yulang language support for Zed.
+Edit Yulang scripts and Yumark manuscripts in `.yu` files. Tree-sitter supplies
+syntax colors. The Yulang language server adds diagnostics, definitions, hover
+types, completion, references and semantic colors for declarations and labels.
 
-This extension provides syntax highlighting through the `tree-sitter-yulang`
-grammar and starts the Yulang language server from the active Zed worktree
-environment.
+## Setup
 
-## Language Server
+1. Put `yulang-lsp` (on Windows, `yulang-lsp.exe`) on Zed's PATH or set
+   its absolute path below. To build it from the
+   [Yulang repository](https://github.com/momota1029/yulang), run
+   `cargo build --locked --release -p yulang-lsp`. The binary is in `target/release`.
+2. For a development checkout, install Rust via rustup, run
+   `rustup target add wasm32-wasip2` and select this directory in
+   [Install Dev Extension](https://zed.dev/docs/extensions/developing-extensions).
+3. Open a trusted folder with a `.yu` file. Type `my id x = x` and `say(id 2)`
+   on separate lines. Go to Definition on the second `id` should reach line 1.
+   Change the call to `missing 2` to check diagnostics, then undo.
+   For embedded chapters open the parent manuscript as well.
 
-The language server ships inside the main `yulang` binary. Install a release
-binary first:
+## Language server
 
-```sh
-curl -fsSL https://yulang.momota.pw/install.sh | sh
-
-# Or pin a specific release instead:
-curl -fsSL https://yulang.momota.pw/install.sh | sh -s -- --version v0.1.0-alpha.10
-```
-
-The extension searches the active worktree environment, then invokes
-`yulang server`. It does not bundle a language server binary yet.
-
-You can override the command from Zed settings:
+The extension resolves `yulang-lsp` in the active worktree environment
+and starts it over standard input and output with no arguments.
+Remove any previous `["server"]` arguments when upgrading.
+The executable is installed separately. An explicit command, arguments
+and environment can still be set in Zed settings.
 
 ```json
 {
   "lsp": {
     "yulang": {
       "binary": {
-        "path": "/home/me/.yulang/bin/yulang",
-        "arguments": ["server"]
+        "path": "/home/me/.local/bin/yulang-lsp"
       }
     }
   }

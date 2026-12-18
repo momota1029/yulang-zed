@@ -1,7 +1,7 @@
 id = "yulang"
 name = "Yulang"
-description = "Yulang language support"
-version = "0.0.14"
+description = "Yulang and Yumark language support"
+version = "0.0.15"
 schema_version = 1
 authors = ["momota"]
 repository = "https://github.com/momota1029/yulang-zed"
@@ -11,5 +11,5 @@ repository = "https://github.com/momota1029/tree-sitter-yulang"
 commit = "bd05e120a9cbe268fff6549e7708639c9a3ff2d2"
 
 [language_servers.yulang]
-name = "Yulang LS"
+name = "Yulang Language Server"
 languages = ["Yulang"]
