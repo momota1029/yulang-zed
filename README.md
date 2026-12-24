@@ -61,7 +61,7 @@ to install the folder containing `extension.toml`. Install the LaTeX language
 extension and open a trusted project. The [two-page example](https://github.com/momota1029/fuzukue/tree/v3.0.0-preview.14/examples/tex-sync)
 includes a separate proof and a local style file.
 
-Use [yulang-lsp preview.14 or later](https://github.com/momota1029/yulang/releases/tag/v0.2.0-preview.14)
+Use [yulang-lsp preview.15 or later](https://github.com/momota1029/yulang/releases/tag/v0.2.0-preview.15)
 and [Fuzukue v3 preview.14 or later](https://github.com/momota1029/fuzukue/releases/tag/v3.0.0-preview.14)
 on the machine hosting the language server. If a previous language server
 is on PATH, update it or set `lsp.yulang.binary.path` in Zed. For a custom
