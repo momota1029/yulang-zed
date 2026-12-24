@@ -53,6 +53,40 @@ To select an executable explicitly, use an absolute path in Zed settings.
 }
 ```
 
+## Preview and synchronize LaTeX
+
+For the [0.0.17 development release](https://github.com/momota1029/yulang-zed/releases/tag/v0.0.17),
+unzip the source archive and follow [Development and checks](#development-and-checks)
+to install the folder containing `extension.toml`. Install the LaTeX language
+extension and open a trusted project. The [two-page example](https://github.com/momota1029/fuzukue/tree/v3.0.0-preview.14/examples/tex-sync)
+includes a separate proof and a local style file.
+
+Use [yulang-lsp preview.14 or later](https://github.com/momota1029/yulang/releases/tag/v0.2.0-preview.14)
+and [Fuzukue v3 preview.14 or later](https://github.com/momota1029/fuzukue/releases/tag/v3.0.0-preview.14)
+on the machine hosting the language server. If a previous language server
+is on PATH, update it or set `lsp.yulang.binary.path` in Zed. For a custom
+Fuzukue install set `FUZUKUE_SYNC_SERVER` to the absolute path to the
+bundled `fuzukue-v3-server`. Keep its sibling tools and fonts in place.
+
+Click **PDF プレビュー** above a `.tex` document to typeset the current
+buffer with Yumark and open a temporary PDF in your default viewer.
+Run it again to refresh. A unique enclosing manuscript supplies a split
+chapter's context. This action creates no files in the project. Some LaTeX
+commands and layout features can differ from TeX.
+
+Click **同期** to create an adjacent `.yu` and map, then to reconcile
+saved edits from either side. Save your changes first. A prompt lets you
+resolve overlapping changes. Keep the map and generated files with the
+Yumark source. The server also watches the inputs of open pairs after an
+external change, including a pull. It keeps outgoing edits pending until
+you synchronize. It never runs Git.
+
+Enable `"code_lens": "on"` in editor settings to show both actions above
+the document. They are also in the code actions menu (Ctrl+. or Cmd+.).
+To follow TeX by notification only, set
+`lsp.yulang.initialization_options.manuscriptFollow` to `"notify"`
+or choose `"off"` to disable watching.
+
 ## Writing a manuscript
 
 Type a prefix in a `.yu` file, accept the completion and use Tab to move
