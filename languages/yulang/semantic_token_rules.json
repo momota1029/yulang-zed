@@ -2,5 +2,13 @@
   {
     "token_type": "label",
     "style": ["label", "constant", "variable.special"]
+  },
+  {
+    "token_type": "sigil",
+    "style": ["punctuation.special", "variable.special", "operator"]
+  },
+  {
+    "token_type": "escape",
+    "style": ["string.escape", "string"]
   }
 ]

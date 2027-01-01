@@ -13,7 +13,7 @@ use zed_extension_api::{
 };
 
 const DAY: u64 = 86_400;
-const RELEASES: &str = "https://api.github.com/repos/momota1029/yulang/releases?per_page=100";
+const RELEASES: &str = "https://api.github.com/repos/momota1029/yuami/releases?per_page=100";
 
 fn target(platform: (Os, Architecture)) -> Result<&'static str> {
     match platform {
@@ -21,7 +21,7 @@ fn target(platform: (Os, Architecture)) -> Result<&'static str> {
         (Os::Mac, Architecture::X8664) => Ok("x86_64-apple-darwin"),
         (Os::Mac, Architecture::Aarch64) => Ok("aarch64-apple-darwin"),
         (Os::Windows, Architecture::X8664) => Ok("x86_64-pc-windows-msvc"),
-        _ => Err("There is no Yulang release for this platform. Build yulang-lsp and set lsp.yulang.binary.path.".into()),
+        _ => Err("There is no Yuami release for this platform. Build yuami-lsp and set lsp.yulang.binary.path.".into()),
     }
 }
 
@@ -40,7 +40,7 @@ fn version(bytes: &[u8]) -> Result<String> {
                     .all(|b| b.is_ascii_alphanumeric() || b".-+".contains(&b))
         })
         .map(str::to_owned)
-        .ok_or_else(|| "No published Yulang release".into())
+        .ok_or_else(|| "No published Yuami release".into())
 }
 
 struct Cached {
@@ -60,6 +60,7 @@ impl Cache<'_> {
         } else {
             ""
         };
+        // Keep verified copies from before the rename usable offline.
         self.root.join(format!("yulang-lsp-{hash}{exe}"))
     }
 
@@ -145,7 +146,7 @@ impl Cache<'_> {
         };
         match (update(), cached) {
             (Err(error), Some(old)) => {
-                eprintln!("Yulang update failed ({error}), keeping {}", old.version);
+                eprintln!("Yuami update failed ({error}), keeping {}", old.version);
                 Ok(old.path)
             }
             (Ok(path), Some(old)) if path != old.path => {
@@ -189,7 +190,7 @@ pub(super) fn installed_or_download(id: &LanguageServerId) -> Result<String> {
                 zed::set_language_server_installation_status(id, &Status::Downloading);
                 archive::download(v, target, |file| {
                     fetch(&format!(
-                        "https://github.com/momota1029/yulang/releases/download/v{v}/{file}"
+                        "https://github.com/momota1029/yuami/releases/download/v{v}/{file}"
                     ))
                 })
             },
@@ -202,7 +203,7 @@ pub(super) fn installed_or_download(id: &LanguageServerId) -> Result<String> {
         )
         .map_err(|e| {
             format!(
-                "Cannot install yulang-lsp: {e}. Install it on PATH or set lsp.yulang.binary.path."
+                "Cannot install yuami-lsp: {e}. Install it on PATH or set lsp.yulang.binary.path."
             )
         })?;
     Ok(path.to_string_lossy().into_owned())

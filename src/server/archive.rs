@@ -18,7 +18,7 @@ fn read_server(reader: impl Read) -> Result<Vec<u8>> {
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
     if bytes.is_empty() || bytes.len() as u64 > MAX_SERVER {
-        return Err("Unexpected yulang-lsp size".into());
+        return Err("Unexpected language server size".into());
     }
     Ok(bytes)
 }
@@ -50,19 +50,26 @@ pub(super) fn download(
     } else {
         ("tar.gz", "")
     };
-    let name = format!("yulang-{target}.{suffix}");
     let manifest = fetch("SHA256SUMS")?;
     let sums = std::str::from_utf8(&manifest).map_err(|e| e.to_string())?;
-    let expected = sums
-        .lines()
-        .filter_map(|line| line.split_once("  "))
-        .find_map(|(hash, file)| (file == name).then_some(hash))
-        .ok_or_else(|| format!("Missing checksum for {name}"))?;
+    // Choose one layout before downloading. A failed verification must never
+    // retry with the legacy archive.
+    let (prefix, name, expected) = ["yuami", "yulang"]
+        .into_iter()
+        .find_map(|prefix| {
+            let name = format!("{prefix}-{target}.{suffix}");
+            let expected = sums
+                .lines()
+                .filter_map(|line| line.split_once("  "))
+                .find_map(|(hash, file)| (file == name).then_some(hash))?;
+            Some((prefix, name, expected))
+        })
+        .ok_or_else(|| format!("Missing checksum for yuami-{target}.{suffix}"))?;
     let bytes = fetch(&name)?;
     if hash(&bytes) != expected {
         return Err(format!("Checksum mismatch for {name}"));
     }
-    let path = format!("yulang-{version}-{target}/bin/yulang-lsp{exe}");
+    let path = format!("{prefix}-{version}-{target}/bin/{prefix}-lsp{exe}");
     extract(&bytes, &path, windows)
 }
 
@@ -76,6 +83,59 @@ pub(super) fn file_hash(path: &std::path::Path) -> io::Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn fixture(prefix: &str) -> Vec<u8> {
+        use flate2::{write::GzEncoder, Compression};
+        let mut tar = tar::Builder::new(GzEncoder::new(Vec::new(), Compression::fast()));
+        let mut header = tar::Header::new_gnu();
+        header.set_size(6);
+        header.set_cksum();
+        tar.append_data(
+            &mut header,
+            format!("{prefix}-0.2.0-test/bin/{prefix}-lsp"),
+            &b"server"[..],
+        )
+        .unwrap();
+        tar.into_inner().unwrap().finish().unwrap()
+    }
+
+    #[test]
+    fn prefer_yuami_and_accept_previous_releases() {
+        let old = fixture("yulang");
+        let old_sum = format!("{}  yulang-test.tar.gz\n", hash(&old));
+        let new = fixture("yuami");
+        let both = format!("{old_sum}{}  yuami-test.tar.gz\n", hash(&new));
+        for (sums, name, archive) in [
+            (old_sum, "yulang-test.tar.gz", old),
+            (both, "yuami-test.tar.gz", new),
+        ] {
+            let server = download("0.2.0", "test", |file| {
+                if file == "SHA256SUMS" {
+                    return Ok(sums.as_bytes().to_vec());
+                }
+                assert_eq!(file, name);
+                Ok(archive.clone())
+            })
+            .unwrap();
+            assert_eq!(server, b"server");
+        }
+    }
+
+    #[test]
+    fn never_fall_back_after_a_checksum_mismatch() {
+        let old = fixture("yulang");
+        let sums = format!(
+            "{}  yulang-test.tar.gz\n0000  yuami-test.tar.gz",
+            hash(&old)
+        );
+        let error = download("0.2.0", "test", |file| match file {
+            "SHA256SUMS" => Ok(sums.as_bytes().to_vec()),
+            "yuami-test.tar.gz" => Ok(old.clone()),
+            _ => panic!("unexpected download: {file}"),
+        })
+        .unwrap_err();
+        assert_eq!(error, "Checksum mismatch for yuami-test.tar.gz");
+    }
 
     #[test]
     fn refuse_an_unlisted_or_modified_archive_before_extraction() {

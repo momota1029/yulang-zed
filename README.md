@@ -1,21 +1,29 @@
-# Yulang for Zed
+# Yuami for Zed
 
-Edit Yulang and Yumark in `.yu` files. Tree-sitter provides syntax highlighting,
+Edit Yuami (formerly Yulang) and Yumark in `.yu` files. Tree-sitter provides syntax highlighting,
 matching brackets, indentation and the symbol outline. The language server adds
 diagnostics, definitions, hover information, completion, references and semantic
-colors for declarations and labels.
+colors for declarations and labels. On servers that report `sigil` tokens, Zed can
+highlight the leading `$` or `&` separately from the name.
 
 ## Getting started
 
-Open a trusted folder and create a `.yu` file. The extension looks for a
-language server in this order.
+To install [0.0.18 from GitHub](https://github.com/momota1029/yulang-zed/releases/tag/v0.0.18),
+extract the source ZIP. With Rust installed via rustup, choose
+[Install Dev Extension](https://zed.dev/docs/extensions/developing-extensions)
+in Zed and select the folder containing `extension.toml`.
+
+Open a trusted folder and create a `.yu` file. The extension keeps the ID
+`yulang` and the language name `Yulang` so existing settings still apply.
+It looks for a language server in this order.
 
 1. An explicit `lsp.yulang.binary.path` in Zed settings. The extension passes
    through configured arguments and environment variables.
-2. `yulang-lsp` on the worktree's PATH.
-3. An automatically managed copy in Zed's extension work directory.
+2. `yuami-lsp` on the worktree's PATH.
+3. `yulang-lsp` on PATH for older installations.
+4. An automatically managed copy in Zed's extension work directory.
 
-For the managed copy, the extension checks [Yulang releases](https://github.com/momota1029/yulang/releases)
+For the managed copy, the extension checks [Yuami releases](https://github.com/momota1029/yuami/releases)
 on first use and at most once every 24 hours when starting the server. It
 follows the CLI installer, including previews and skipping drafts and
 `v0.1.*` releases. A new compiler or language server release can reach Zed
@@ -23,7 +31,8 @@ without an extension update. The grammar, outline and snippets ship with
 the extension.
 
 Zed downloads the archive for your platform and its `SHA256SUMS` file.
-The extension verifies the archive before extracting just `yulang-lsp`.
+The extension verifies the archive before extracting just `yuami-lsp`
+(`yulang-lsp` for releases before the rename).
 It checks the cached executable on every launch. If an update fails,
 the previous verified copy remains available. A missing or damaged copy
 triggers a fresh installation attempt on the next launch. These downloads
@@ -32,9 +41,9 @@ leave your PATH unchanged.
 Automatic installation covers Linux x86-64 with glibc, Windows x86-64,
 and macOS on Intel and Apple Silicon. For an offline setup, install the CLI
 archive on the machine where the project lives and put its `bin` directory
-on PATH before opening Zed. You can also build `yulang-lsp` with
-`cargo build --locked --release -p yulang-lsp` in the
-[Yulang repository](https://github.com/momota1029/yulang).
+on PATH before opening Zed. You can also build `yuami-lsp` with
+`cargo build --locked --release -p yulang-lsp --bin yuami-lsp` in the
+[Yuami repository](https://github.com/momota1029/yuami).
 
 If you previously configured `yulang server`, remove the old path and
 `["server"]` arguments when switching to the standalone server.
@@ -44,7 +53,7 @@ To select an executable explicitly, use an absolute path in Zed settings.
 {
   "lsp": {
     "yulang": {
-      "binary": { "path": "/home/me/.yulang/bin/yulang-lsp" }
+      "binary": { "path": "/home/me/.yuami/bin/yuami-lsp" }
     }
   },
   "languages": {
@@ -55,13 +64,12 @@ To select an executable explicitly, use an absolute path in Zed settings.
 
 ## Preview and synchronize LaTeX
 
-For the [0.0.17 development release](https://github.com/momota1029/yulang-zed/releases/tag/v0.0.17),
-unzip the source archive and follow [Development and checks](#development-and-checks)
-to install the folder containing `extension.toml`. Install the LaTeX language
+Install the LaTeX language
 extension and open a trusted project. The [two-page example](https://github.com/momota1029/fuzukue/tree/v3.0.0-preview.14/examples/tex-sync)
 includes a separate proof and a local style file.
 
-Use [yulang-lsp preview.15 or later](https://github.com/momota1029/yulang/releases/tag/v0.2.0-preview.15)
+Use [yuami-lsp](https://github.com/momota1029/yuami/releases) (or
+[yulang-lsp preview.15 or later](https://github.com/momota1029/yuami/releases/tag/v0.2.0-preview.15))
 and [Fuzukue v3 preview.14 or later](https://github.com/momota1029/fuzukue/releases/tag/v3.0.0-preview.14)
 on the machine hosting the language server. If a previous language server
 is on PATH, update it or set `lsp.yulang.binary.path` in Zed. For a custom
@@ -105,7 +113,7 @@ between fields. Begin each command on its own line.
 
 Keep the parent open when editing a chapter so the server can diagnose the
 chapter in the parent's context. This extension edits the source. The
-[VS Code extension](https://github.com/momota1029/yulang/tree/main/apps/vscode)
+[VS Code extension](https://github.com/momota1029/yuami/tree/main/apps/vscode)
 also offers a live typesetting preview and PDF export.
 
 ## Development and checks
@@ -140,10 +148,10 @@ To test a release, download all four CLI archives and `SHA256SUMS` from
 the same tag to one directory. Supply the version without the leading `v`.
 
 ```sh
-YULANG_RELEASE_DIR=/path/to/downloads YULANG_RELEASE_VERSION=0.2.0-preview.2 \
+YULANG_RELEASE_DIR=/path/to/downloads YULANG_RELEASE_VERSION=0.2.0-preview.27 \
   cargo test --locked unpack_release_servers -- --ignored
 ```
 
-With the released CLI on PATH, run `python3 tools/check-snippets.py yulang`
+With the released CLI on PATH, run `python3 tools/check-snippets.py yuami`
 to check the snippet defaults both as a standalone article and as a project
 with an embedded chapter.

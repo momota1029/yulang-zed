@@ -3,7 +3,6 @@ mod server;
 use zed_extension_api::{self as zed, settings::LspSettings, LanguageServerId, Result, Worktree};
 
 const LANGUAGE_SERVER_ID: &str = "yulang";
-const SERVER_BINARY: &str = "yulang-lsp";
 
 struct YulangExtension;
 
@@ -58,13 +57,13 @@ impl zed::Extension for YulangExtension {
 // An invalid explicit setting must not silently trigger a network request.
 fn resolve(
     configured: Option<&str>,
-    which: impl FnOnce(&str) -> Option<String>,
+    mut which: impl FnMut(&str) -> Option<String>,
     install: impl FnOnce() -> Result<String>,
 ) -> Result<String> {
     if let Some(path) = configured {
         return Ok(which(path).unwrap_or_else(|| path.to_owned()));
     }
-    match which(SERVER_BINARY) {
+    match which("yuami-lsp").or_else(|| which("yulang-lsp")) {
         Some(command) => Ok(command),
         None => install(),
     }
@@ -88,6 +87,15 @@ mod tests {
         );
         assert_eq!(
             resolve(None, |p| Some(format!("/bin/{p}")), || panic!()).unwrap(),
+            "/bin/yuami-lsp"
+        );
+        assert_eq!(
+            resolve(
+                None,
+                |p| (p == "yulang-lsp").then(|| format!("/bin/{p}")),
+                || panic!()
+            )
+            .unwrap(),
             "/bin/yulang-lsp"
         );
         assert_eq!(
