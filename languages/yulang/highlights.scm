@@ -4,6 +4,7 @@
 
 ; ── keywords ───────────────────────────────────────
 (keyword) @keyword
+(manuscript_marker) @keyword
 
 ; ── strings ────────────────────────────────────────
 (string) @string

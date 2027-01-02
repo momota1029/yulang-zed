@@ -9,7 +9,7 @@ snippets = ["snippets/yulang.json"]
 
 [grammars.yulang]
 repository = "https://github.com/momota1029/tree-sitter-yulang"
-commit = "bd05e120a9cbe268fff6549e7708639c9a3ff2d2"
+commit = "145bcdb014e6d2871861df9b709c0f4e52a0f233"
 
 [language_servers.yulang]
 name = "Yuami Language Server"
